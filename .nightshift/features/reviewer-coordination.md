@@ -4,7 +4,7 @@ status: exploring
 
 # Reviewer coordination server
 
-Source: a review session on 2026-11-27 that ran in the user's home directory and not in this repository. Two reviewers on different hosts reviewed the same text independently: a Claude Code reviewer on the model Fable and a Codex reviewer on the model Astra. The user then had them work out one joint fix proposal. The controller of that session relayed every message between the two reviewers by hand. The user's idea is that an MCP server in this repository could carry those messages, so that the reviewers talk to each other directly. Nothing in this draft is decided.
+Source: a review session on 2026-11-27 that ran in the user's home directory and not in this repository. Two reviewers on different hosts reviewed the same text independently: a Claude Code reviewer on the model Fable and a Codex reviewer on the model Astra. The user then had them work out one joint fix proposal. The controller of that session relayed every message between the two reviewers by hand. The user's idea is that an MCP server in this repository could carry those messages, so that the reviewers talk to each other directly. The user has decided the turn rules in the section "Decided so far". Everything else in this draft is open.
 
 ## The idea
 
@@ -28,20 +28,28 @@ A server avoids the permission problem of the last two ways, if one assumption h
 - **Parallel rounds caused extra work.** Both reviewers wrote at the same time in every round, so each one answered a message that its peer was already replacing. On one topic the two rulings crossed: one reviewer accepted a text in the same round in which its author gave that text up. The controller had to combine the rulings mechanically and add a step that it had not planned. The user's view is that alternating turns would probably avoid those merges.
 - **Sessions paused between the steps.** The controller resumed each reviewer for every step. A resumed Claude Code subagent keeps its prompt cache for only five minutes by default, so a conversation with pauses needs a longer cache lifetime on that host. A server that keeps both sessions in one long turn changes this cost, and nobody has measured how.
 
+## Decided so far
+
+The user decided these three rules on 2026-11-27, after the manual relay.
+
+- **Independent reviews first, without fixes.** Both reviewers review the text at the same time, and neither sees the other's work. A review contains findings only. Fixes come later, in the conversation.
+- **Alternating turns after that.** The reviewers then take turns. The first turn receives both reviews and posts the first complete proposal. Every later turn either accepts the current proposal unchanged or posts a new complete proposal. Only one proposal is current at any time, so nobody has to merge two texts.
+- **A coin flip picks the first reviewer.** The controller or the server chooses at random which reviewer takes the first turn, and it writes the choice into the record. The first proposal sets the wording that every later turn starts from, so a fixed order would tilt the results toward one model over many runs.
+
 ## Protocol elements that came up
 
-- **Independent work first.** Each reviewer writes its findings, and its fixes for them, before it sees anything from its peer. The conversation starts after that.
+These elements are not decided.
+
 - **Exact text.** Every proposed fix gives the exact old text and the exact new text, so that the controller can apply it mechanically.
 - **Evidence.** A reviewer that disagrees gives a concrete case. A reviewer that agrees first checks the new text against the whole text under review and against the user's decisions.
 - **Severity.** A reviewer may withdraw its own finding and says why. It may not lower the severity of its peer's finding.
 - **The user's decisions.** Both reviewers receive them, and neither may reopen one. A fix that needs a new decision is marked as such, with the options.
-- **Numbered drafts and a common end.** The conversation ends when both reviewers accept the same numbered draft.
-- **Separate reports.** Each reviewer reports the accepted draft to the controller on its own. The controller takes the agreed text from the server's record and not from either report, so neither reviewer can misreport the agreement. The user asked for this property.
+- **Numbered proposals and a common end.** Each proposal has a number. The conversation ends when a turn accepts the current proposal unchanged, because both reviewers then support the same numbered proposal.
+- **Separate reports.** Each reviewer reports the accepted proposal to the controller on its own. The controller takes the agreed text from the server's record and not from either report, so neither reviewer can misreport the agreement. The user asked for this property.
 - **Limits.** A maximum number of messages and a deadline end a conversation that does not converge. The reviewers then state the remaining differences, and the user decides.
 
 ## Open questions
 
-- **Turns.** Should the server enforce alternating turns, or may both reviewers post at any time? The relay suggests alternating turns.
 - **Waiting.** A server cannot wake a session that has stopped. Each reviewer must therefore stay in its turn and call a tool that blocks until the peer has posted. How long may such a call block on each host? The registration-time check for `MCP_TOOL_TIMEOUT` in `README_CONSULTANT.md` concerns the same limit.
 - **The sandbox assumption.** Can a Codex reviewer in a read-only sandbox call the server's tools? See the section on alternatives above.
 - **Where the feature belongs.** The server is machinery for a review workflow, and the Nightshift plugin owns such workflows. The draft [second-opinion gate integration](second-opinion-gate-integration.md) raises the same question for `consult`.
