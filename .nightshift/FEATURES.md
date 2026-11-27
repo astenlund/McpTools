@@ -88,6 +88,10 @@ Findings from an external model review of the graduated McpConsultant design spe
 
 Draft exploring what the Nightshift plugin's second-opinion-gates feature needs from `consult`, from the 2026-08-15 fit assessment: follow-up probing over a stateless one-shot (transcript replay or server-side continuation), a frozen minimal tool contract that clients can feature-detect without version coupling, and an optional schema-validated structured-output mode. Each direction needs vetting; the contract question also decides how much of the integration lands here versus in the Nightshift plugin.
 
+### [Reviewer coordination server](features/reviewer-coordination.md)
+
+Draft of an MCP server that lets two review agents on different hosts exchange messages directly and agree on one fix proposal. The idea comes from a session on 2026-11-27 in which a controller relayed every message between a Claude Code reviewer and a Codex reviewer by hand. The draft records what that relay showed, the protocol elements that came up, and the open questions. Two of those questions are how a waiting reviewer stays in its turn and whether the feature belongs here or in the Nightshift plugin.
+
 ## (add sections as features emerge)
 
 Nothing captured yet.
