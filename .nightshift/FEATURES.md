@@ -92,6 +92,10 @@ Draft exploring what the Nightshift plugin's second-opinion-gates feature needs 
 
 Draft of an MCP server that lets two review agents on different hosts exchange messages directly and agree on one fix proposal. The idea comes from a session on 2026-11-27 in which a controller relayed every message between a Claude Code reviewer and a Codex reviewer by hand. The draft records what that relay showed, the protocol elements that came up, and the open questions. Two of those questions are how a waiting reviewer stays in its turn and whether the feature belongs here or in the Nightshift plugin.
 
+### [Native HTTP hosting for McpWeb](features/mcpweb-native-http.md)
+
+Draft of a replacement for the "Open WebUI McpWeb Bridge" scheduled task, which runs McpWeb behind `mcpo` and a supervising PowerShell script. McpWeb would serve MCP over Streamable HTTP itself with bearer authentication, run as a Windows service with restart-on-exit recovery, and connect to Open WebUI as a native MCP tool server. Open questions include whether the installed Open WebUI supports native MCP, which account the service runs under and how it detects a hang.
+
 ## (add sections as features emerge)
 
 Nothing captured yet.
